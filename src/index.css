@@ -171,45 +171,100 @@ main > section + section {
 }
 
 .projects {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
-  gap: 20px;
+  border-left: 1px solid var(--line);
+  padding-left: 28px;
+}
+
+.projects > li {
+  position: relative;
+}
+
+.projects > li + li {
+  margin-top: 36px;
+}
+
+.projects > li::before {
+  content: '';
+  position: absolute;
+  left: -33px;
+  top: 7px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #c6ccd1;
+  outline: 3px solid #fff;
+}
+
+.projects > li:first-child::before {
+  background: var(--accent);
 }
 
 /* Soft tints of the jellyfish colours, repeating however many projects there are. */
 .project {
-  --tint: #fdf0f4;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  padding: 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  gap: 32px;
+  align-items: center;
+  margin-top: 12px;
+  padding: 20px;
   border-radius: 16px;
-  background: var(--tint);
-  transition: transform 0.2s;
+  background: #fdf0f4;
 }
 
-.project:nth-child(4n + 2) {
-  --tint: #f9effb;
+.projects > li:nth-child(4n + 2) .project {
+  background: #f9effb;
 }
 
-.project:nth-child(4n + 3) {
-  --tint: #f2effd;
+.projects > li:nth-child(4n + 3) .project {
+  background: #f2effd;
 }
 
-.project:nth-child(4n) {
-  --tint: #edf3fe;
+.projects > li:nth-child(4n) .project {
+  background: #edf3fe;
 }
 
-.project:hover {
-  transform: translateY(-3px);
-}
-
-.project img {
+.media {
+  position: relative;
+  display: block;
   width: 100%;
-  aspect-ratio: 16 / 10;
-  object-fit: cover;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
   border-radius: 8px;
-  margin-bottom: 20px;
+  background: #fff;
+}
+
+.media img,
+.media video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+button.media {
+  cursor: pointer;
+}
+
+.play {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 2px 10px #16191d40;
+}
+
+button.media:hover .play {
+  background: var(--accent);
+  color: #fff;
+}
+
+.project .award {
+  color: var(--accent);
 }
 
 .project h3 {
@@ -217,39 +272,36 @@ main > section + section {
   margin: 4px 0 8px;
 }
 
-/* The whole card opens the main link. */
-.project h3 a::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 16px;
+.skills {
+  margin-top: 12px;
 }
 
-.project .award {
-  color: var(--accent);
-}
-
-.project-foot {
+.project-links {
   display: flex;
-  justify-content: space-between;
-  align-items: end;
-  gap: 16px;
-  margin-top: auto;
-  padding-top: 20px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin-top: 16px;
+  font: 600 15px/1.5 var(--sans);
 }
 
-.project-foot a {
-  position: relative;
-  flex: none;
-  margin: -10px;
-  padding: 10px;
-  color: var(--ink);
+.project-links a {
+  padding-block: 9px;
   text-decoration: underline;
+  text-decoration-color: #16191d55;
   text-underline-offset: 4px;
 }
 
-.project-foot a:hover {
-  color: var(--accent);
+.project-links .try {
+  padding-inline: 20px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  text-decoration: none;
+}
+
+.project-links .try:hover {
+  background: var(--accent);
 }
 
 .more {
@@ -303,6 +355,24 @@ main > section + section {
     padding-bottom: 0;
   }
 
+  .projects {
+    padding-left: 22px;
+  }
+
+  .projects > li::before {
+    left: -27px;
+  }
+
+  .project {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    padding: 12px;
+  }
+
+  .project-text {
+    padding: 0 8px 10px;
+  }
+
   .timeline li::before {
     left: -27px;
     top: 8px;
@@ -312,13 +382,5 @@ main > section + section {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-
-  .project {
-    transition: none;
-  }
-
-  .project:hover {
-    transform: none;
   }
 }

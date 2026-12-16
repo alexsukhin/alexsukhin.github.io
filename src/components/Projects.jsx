@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import ProjectMedia from './ProjectMedia.jsx';
 import { projects } from '../data/projects.js';
 
 const FIRST = 6;
@@ -10,24 +11,36 @@ export default function Projects() {
   return (
     <section id="projects">
       <h2>Projects</h2>
-      <div className="projects">
+      <ol className="projects">
         {shown.map((project) => (
-          <article key={project.title} className="project">
-            {project.image && <img src={project.image} alt="" loading="lazy" />}
-            <p className="small award">{project.award}</p>
-            <h3>
-              <a href={project.link} target="_blank" rel="noopener noreferrer">{project.title}</a>
-            </h3>
-            <p>{project.description}</p>
-            <div className="project-foot small">
-              <span>{project.skills}</span>
-              {project.demo && (
-                <a href={project.demo} target="_blank" rel="noopener noreferrer">Watch demo</a>
-              )}
-            </div>
-          </article>
+          <li key={project.id}>
+            <p className="small">
+              {project.date}
+              {project.team && <span> · {project.team}</span>}
+            </p>
+            <article className="project">
+              <ProjectMedia project={project} />
+              <div className="project-text">
+                <p className="small award">{project.award}</p>
+                <h3>{project.title}</h3>
+                <p>{project.description}</p>
+                <p className="small skills">{project.skills}</p>
+                <div className="project-links">
+                  {project.demo && (
+                    <a className="try" href={project.demo} target="_blank" rel="noopener noreferrer" aria-label={`Try ${project.title}`}>
+                      Try it
+                    </a>
+                  )}
+                  <a href={project.code} target="_blank" rel="noopener noreferrer" aria-label={`Code for ${project.title}`}>
+                    See the code
+                  </a>
+                  {project.note && <span className="small">{project.note}</span>}
+                </div>
+              </div>
+            </article>
+          </li>
         ))}
-      </div>
+      </ol>
       {shown.length < projects.length && (
         <button type="button" className="more" onClick={() => setAll(true)}>
           Show all {projects.length} projects
