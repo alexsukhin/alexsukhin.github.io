@@ -22,7 +22,7 @@ export default function Profile() {
         </div>
         <h1 className="text-3xl md:text-4xl font-bold text-gray-900 tracking-tight">Hi, I'm Alexander Sukhin</h1>
         <p className="text-gray-500 text-base leading-relaxed max-w-xl">
-          I'm a second-year Computer Science student at <span className="text-gray-700 font-medium">King's College London</span>. Building full-stack web apps and contributing to open-source. Currently interning at <span className="text-gray-700 font-medium">Serac Group</span>.
+          I'm a Computer Science student at <span className="text-gray-700 font-medium">King's College London</span>. Building full-stack web apps and contributing to open-source. Currently on my placement year at <span className="text-gray-700 font-medium">Serac Group</span>.
         </p>
       </div>
 

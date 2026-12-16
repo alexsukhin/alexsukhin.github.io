@@ -6,7 +6,13 @@ export default function Education() {
       title: 'BSc Computer Science with a Year in Industry',
       organization: "King's College London",
       period: '2024 – 2028',
-      description: 'Second year Computer Science student',
+      description: 'Currently on placement year',
+    },
+    {
+      title: 'A Levels',
+      organization: 'Woodhouse College',
+      period: '2022 – 2024',
+      description: 'A*AAA in Mathematics, Further Mathematics, Physics and Computer Science',
     },
   ];
 
