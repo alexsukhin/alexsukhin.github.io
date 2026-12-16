@@ -1,10 +1,16 @@
 // Draws a jellyfish out of thousands of drifting dots with WebGL.
+// Tap it and it squishes, ripples and sparks. Grab it and it can be dragged and thrown.
 // All positions are in a 500 x 500 space and scaled to fit the container.
 
 const DOTS = 14000;
 const FLOATS = 13;
 const MAX_TRAILS = 6;
-const PAD = 70; // room for dots that drift outside the container
+const PAD = 240; // room above and below for throwing it around
+const MAX_PIXELS = 4e6;
+const POKES = 4; // how many taps can ripple at once
+const SPARKS = 18; // per tap
+const PATH = 32; // recent positions, so that the threads can trail behind
+const PATH_STEP = 0.03; // seconds between them
 const BOX = { x: 90, y: 10, w: 321, h: 480 }; // where the outline sits in jellyfish.png
 
 const COLOURS = [
@@ -21,19 +27,50 @@ attribute vec2 p, n;
 attribute vec4 s;
 attribute vec3 c;
 attribute vec2 k;
-uniform float t, age, zoom, heat, still;
+uniform float t, age, zoom, heat, still, phase, rate, squash;
 uniform vec2 m, view, off;
+uniform vec3 path[${PATH}];   // x, y, tilt: now, then further back in time
+uniform vec4 pokes[${POKES}]; // x, y, seconds since the tap, strength
+uniform vec2 from[${POKES}];  // where the jellyfish was when it was tapped
 varying vec4 col;
 
+vec2 turn(vec2 v, float a) {
+  return vec2(v.x * cos(a) - v.y * sin(a), v.x * sin(a) + v.y * cos(a));
+}
+
+vec3 pathAt(float ago) {
+  float f = clamp(ago / ${PATH_STEP}, 0.0, ${PATH - 1}.0 - 0.01);
+  int i = int(f);
+  return mix(path[i], path[i + 1], fract(f));
+}
+
+void place(vec2 q, float size) {
+  gl_PointSize = size * zoom * 1.62;
+  vec2 z = (q * zoom + off) / view * 2.0 - 1.0;
+  gl_Position = vec4(z.x, -z.y, 0.0, 1.0);
+}
+
+void spark() {
+  int i = int(k.y + 0.5);
+  float a = pokes[i].z - age, life = 0.7 + 0.8 * fract(s.y * 4.7);
+  float left = clamp(1.0 - a / life, 0.0, 1.0) * step(0.0, a) * pokes[i].w;
+  vec2 q = pokes[i].xy + from[i] + n * s.z * 120.0 * (1.0 - exp(-3.2 * a));
+  q += vec2(sin(a * 5.0 + s.y) * 9.0, -34.0 * a * a);
+  col = vec4(c, left);
+  place(q, s.w * (0.4 + left));
+}
+
 void main() {
+  if (k.x < 0.0) { spark(); return; }
   float T = t - age;
 
   // Pulse the bell and let the threads sway more the further down they are.
-  float beat = sin(T * 2.0), u = k.x;
+  float beat = sin(phase - age * rate), u = k.x;
+  float bell = smoothstep(0.0, 0.2, u) * (1.0 - smoothstep(0.3, 0.7, u));
   vec2 axis = normalize(vec2(-0.42, 0.9)), side = vec2(axis.y, -axis.x), top = vec2(285.0, 90.0);
   float along = dot(p - top, axis), across = dot(p - top, side);
-  across *= 1.0 + 0.065 * beat * smoothstep(0.0, 0.25, u) * (1.0 - smoothstep(0.3, 0.7, u));
-  along *= 1.0 - 0.03 * beat;
+  across *= 1.0 + 0.065 * beat * bell + squash * 0.34 * (1.0 - smoothstep(0.3, 0.8, u));
+  along *= 1.0 - 0.03 * beat - squash * 0.3;
   float loose = smoothstep(0.26, 1.0, u);
   across += sin(T * 1.5 - u * 7.0 + k.y * 3.0) * 22.0 * loose + sin(T * 2.3 - u * 13.0) * 6.0 * loose;
   vec2 q = top + axis * (along - beat * 6.0) + side * across + vec2(0.0, sin(T * 0.7) * 6.0);
@@ -43,21 +80,34 @@ void main() {
   q += n * s.x * (1.5 + 17.0 * flick * (0.45 + 0.55 * fract(s.y * 7.3))) * mix(1.0, 0.5, still);
   q += vec2(sin(T * 1.3 + s.y), cos(T * 1.1 + s.y * 1.7)) * 1.1;
 
+  // Ripples run out from each tap.
+  float glow = 0.0;
+  for (int i = 0; i < ${POKES}; i++) {
+    float a = pokes[i].z - age;
+    vec2 d = q - pokes[i].xy;
+    float r = length(d), w = (r - a * 430.0) / 40.0;
+    float wave = exp(-w * w) * exp(-a * 2.1) * step(0.0, a) * pokes[i].w;
+    q += d / (r + 8.0) * wave * 13.0;
+    glow += wave * 0.5;
+  }
+
+  // Follow where the bell has been. The threads are further behind.
+  vec3 at = pathAt(age + 0.42 * pow(u, 1.3) * (0.85 + 0.3 * fract(s.y * 2.9)));
+  q = top + turn(q - top, at.z) + at.xy;
+
   // Gather together when the page opens.
   float e = clamp((T - fract(s.y * 5.7) * 0.7) / 1.3, 0.0, 1.0);
   e = mix(1.0 - pow(1.0 - e, 3.0), 1.0, still);
   float spin = s.y * 3.0 + e * 2.0;
   q += vec2(cos(spin), sin(spin)) * (1.0 - e) * 190.0 * (0.4 + fract(s.y * 3.1));
 
-  // Move away from the pointer.
-  vec2 d = q - m;
-  float l = length(d);
-  q += d / (l + 0.01) * heat * 46.0 * pow(max(0.0, 1.0 - l / 92.0), 1.4);
+  // Light up under the pointer.
+  float near = length(q - m) / 62.0;
+  glow = min(1.0, glow + heat * 0.4 * exp(-near * near));
 
-  col = vec4(c, e * 0.95 * (1.0 - 0.55 * smoothstep(0.82, 1.0, u)));
-  gl_PointSize = s.w * zoom * 1.62;
-  vec2 z = (q * zoom + off) / view * 2.0 - 1.0;
-  gl_Position = vec4(z.x, -z.y, 0.0, 1.0);
+  vec3 lit = mix(vec3(1.0, 0.72, 0.2), vec3(1.0, 0.45, 0.35), fract(s.y * 1.9));
+  col = vec4(mix(c, lit, glow * 0.8), e * 0.95 * (1.0 - 0.55 * smoothstep(0.82, 1.0, u)));
+  place(q, s.w * (1.0 + glow * 0.35));
 }`;
 
 const FRAGMENT = `
@@ -70,7 +120,17 @@ void main() {
 }`;
 
 const ATTRIBUTES = [['p', 2], ['n', 2], ['s', 4], ['c', 3], ['k', 2]];
-const UNIFORMS = ['t', 'age', 'zoom', 'heat', 'still', 'm', 'view', 'off', 'alpha'];
+const UNIFORMS = [
+  't', 'age', 'zoom', 'heat', 'still', 'phase', 'rate', 'squash', 'm', 'view', 'off', 'path', 'pokes', 'from', 'alpha',
+];
+
+// Is this point on (or right next to) the jellyfish? Measured from a line down its middle.
+function onJellyfish(x, y) {
+  const [ax, ay, bx, by] = [290, 90, 150, 440];
+  const along = ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2);
+  const t = Math.max(0, Math.min(1, along));
+  return Math.hypot(x - ax - t * (bx - ax), y - ay - t * (by - ay)) < 115;
+}
 
 function colourAt(t) {
   const v = Math.max(0, Math.min(1, t));
@@ -141,7 +201,71 @@ async function makeDots(src) {
       down, (x - BOX.x) / BOX.w,
     );
   }
+
+  // Sparks stay hidden until a tap. A negative k.x marks them, k.y is the tap they belong to.
+  for (let i = 0; i < POKES * SPARKS; i++) {
+    const angle = rand() * Math.PI * 2;
+    const colour = rand() < 0.4 ? [1, 0.7, 0.2] : colourAt(rand() * 0.8);
+    dots.push(
+      0, 0, Math.cos(angle), Math.sin(angle),
+      0, rand() * Math.PI * 2, 0.25 + rand(), 1.6 + rand() * 1.6,
+      ...colour, -1, i % POKES,
+    );
+  }
   return new Float32Array(dots);
+}
+
+// How the jellyfish moves as a whole: a floaty spring that can be held, thrown and squeezed.
+function createBody() {
+  const body = { x: 0, y: 0, vx: 0, vy: 0, tilt: 0, vtilt: 0, squash: 0, vsquash: 0, phase: 0, rate: 2, hold: null };
+  let history = [[0, 0, 0, 0]];
+  const trail = new Float32Array(PATH * 3);
+
+  const step = (dt) => {
+    const [tx, ty, pull, drag] = body.hold ? [...body.hold, 110, 19] : [0, 0, 14, 4.6];
+    body.vx += ((tx - body.x) * pull - body.vx * drag) * dt;
+    body.vy += ((ty - body.y) * pull - body.vy * drag) * dt;
+    body.x += body.vx * dt;
+    body.y += body.vy * dt;
+
+    // Lean into the direction of travel (at rest it points up and to the right).
+    const speed = Math.hypot(body.vx, body.vy);
+    let lean = Math.atan2(body.vy, body.vx) - Math.atan2(-0.9, 0.42);
+    lean = Math.atan2(Math.sin(lean), Math.cos(lean));
+    const goal = Math.max(-1, Math.min(1, lean)) * Math.min(1, speed / 900) * 0.5;
+    body.vtilt += ((goal - body.tilt) * 70 - body.vtilt * 10) * dt;
+    body.tilt += body.vtilt * dt;
+
+    // Stretch when fast, wobble like jelly when squeezed.
+    const stretch = -Math.min(0.22, speed / 4200);
+    body.vsquash += ((stretch - body.squash) * 190 - body.vsquash * 8) * dt;
+    body.squash += body.vsquash * dt;
+
+    body.rate += (2 + Math.min(3, speed / 140) - body.rate) * Math.min(1, dt * 4);
+    body.phase += body.rate * dt;
+  };
+
+  body.update = (dt, now) => {
+    for (let left = dt; left > 0; left -= 1 / 120) step(Math.min(left, 1 / 120));
+    history.unshift([now, body.x, body.y, body.tilt]);
+    while (history.length > 2 && now - history[history.length - 2][0] > PATH * PATH_STEP) history.pop();
+  };
+
+  // Positions at evenly spaced moments in the past, for the shader.
+  body.trail = (now) => {
+    let i = 0;
+    for (let n = 0; n < PATH; n++) {
+      const when = now - n * PATH_STEP;
+      while (i < history.length - 2 && history[i + 1][0] > when) i++;
+      const a = history[i];
+      const b = history[Math.min(i + 1, history.length - 1)];
+      const mix = a[0] === b[0] ? 0 : Math.max(0, Math.min(1, (a[0] - when) / (a[0] - b[0])));
+      for (let j = 0; j < 3; j++) trail[n * 3 + j] = a[j + 1] + (b[j + 1] - a[j + 1]) * mix;
+    }
+    return trail;
+  };
+
+  return body;
 }
 
 function buildProgram(gl) {
@@ -196,27 +320,32 @@ export function startJellyfish(box, src) {
     let pointer = [250, 250];
     let touching = 0;
     let heat = 0;
+    let grab = null;
+    let nextPoke = 0;
+    const body = createBody();
+    const pokes = Array.from({ length: POKES }, () => ({ x: 0, y: 0, dx: 0, dy: 0, at: -99, strength: 0 }));
     let visible = true;
     let trails = still ? 0 : MAX_TRAILS;
     let pace = 16;
 
     const fit = () => {
-      const ratio = Math.min(window.devicePixelRatio || 1, 2);
       const { clientWidth: w, clientHeight: h } = box;
       const rect = box.getBoundingClientRect();
       const page = document.documentElement.clientWidth;
-      const padX = Math.max(0, Math.floor(Math.min(PAD, rect.left, page - rect.right)));
+      const padTop = Math.min(PAD, Math.max(0, rect.top + window.scrollY));
+      const height = padTop + h + PAD;
+      const ratio = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(MAX_PIXELS / (page * height)));
       Object.assign(canvas.style, {
-        left: `${-padX}px`, top: `${-PAD}px`, width: `${w + padX * 2}px`, height: `${h + PAD * 2}px`,
+        left: `${-rect.left}px`, top: `${-padTop}px`, width: `${page}px`, height: `${height}px`,
       });
-      canvas.width = (w + padX * 2) * ratio;
-      canvas.height = (h + PAD * 2) * ratio;
+      canvas.width = page * ratio;
+      canvas.height = height * ratio;
       gl.viewport(0, 0, canvas.width, canvas.height);
       scale = Math.min(w, h) / 500;
       left = (w - 500 * scale) / 2;
       top = (h - 500 * scale) / 2;
       gl.uniform2f(u.view, canvas.width, canvas.height);
-      gl.uniform2f(u.off, (left + padX) * ratio, (top + PAD) * ratio);
+      gl.uniform2f(u.off, (left + rect.left) * ratio, (top + padTop) * ratio);
       gl.uniform1f(u.zoom, scale * ratio);
     };
 
@@ -233,6 +362,13 @@ export function startJellyfish(box, src) {
         pace = 18;
       }
 
+      if (!still) body.update(dt, time);
+      gl.uniform3fv(u.path, body.trail(time));
+      gl.uniform4fv(u.pokes, pokes.flatMap((p) => [p.x, p.y, time - p.at, p.strength]));
+      gl.uniform2fv(u.from, pokes.flatMap((p) => [p.dx, p.dy]));
+      gl.uniform1f(u.phase, body.phase);
+      gl.uniform1f(u.rate, body.rate);
+      gl.uniform1f(u.squash, body.squash);
       gl.uniform1f(u.t, time);
       gl.uniform1f(u.heat, heat);
       gl.uniform2f(u.m, pointer[0], pointer[1]);
@@ -249,15 +385,6 @@ export function startJellyfish(box, src) {
       if (visible) frame = requestAnimationFrame(loop);
     };
 
-    const on = (names, handler) =>
-      names.forEach((name) => box.addEventListener(name, handler, { signal: listeners.signal }));
-    on(['pointermove', 'pointerdown'], (event) => {
-      const rect = box.getBoundingClientRect();
-      pointer = [(event.clientX - rect.left - left) / scale, (event.clientY - rect.top - top) / scale];
-      touching = 1;
-    });
-    on(['pointerleave', 'pointerup', 'pointercancel'], () => { touching = 0; });
-
     const resize = new ResizeObserver(() => { fit(); draw(performance.now()); });
     resize.observe(box);
     observers.push(resize);
@@ -267,6 +394,74 @@ export function startJellyfish(box, src) {
       draw(start);
       return;
     }
+
+    const toJellyfish = ({ clientX, clientY }) => {
+      const rect = box.getBoundingClientRect();
+      return [(clientX - rect.left - left) / scale, (clientY - rect.top - top) / scale];
+    };
+    const hit = ([x, y]) => onJellyfish(x - body.x, y - body.y);
+    const poke = ([x, y], strength) => {
+      pokes[nextPoke] = {
+        x: x - body.x, y: y - body.y, dx: body.x, dy: body.y, at: (performance.now() - start) / 1000, strength,
+      };
+      nextPoke = (nextPoke + 1) % POKES;
+      body.vsquash += 3.8 * strength;
+      navigator.vibrate?.(8);
+    };
+    const on = (names, handler, options) =>
+      names.forEach((name) => box.addEventListener(name, handler, { signal: listeners.signal, ...options }));
+
+    on(['pointerdown'], (event) => {
+      const point = toJellyfish(event);
+      if (grab || !hit(point)) return;
+      grab = { id: event.pointerId, from: point, at: [body.x, body.y], moved: 0 };
+      body.hold = [body.x, body.y];
+      pointer = point;
+      touching = 1;
+      poke(point, 1);
+      box.setPointerCapture(event.pointerId);
+      box.classList.add('held');
+    });
+    on(['pointermove'], (event) => {
+      const point = toJellyfish(event);
+      if (grab && event.pointerId !== grab.id) return;
+      pointer = point;
+      touching = grab || event.pointerType === 'mouse' ? 1 : 0;
+      if (!grab) {
+        box.classList.toggle('near', hit(point));
+        return;
+      }
+      // Gets harder to pull the further it goes.
+      const dx = grab.at[0] + point[0] - grab.from[0];
+      const dy = grab.at[1] + point[1] - grab.from[1];
+      const far = Math.hypot(dx, dy);
+      grab.moved = Math.max(grab.moved, Math.hypot(point[0] - grab.from[0], point[1] - grab.from[1]));
+      body.hold = [dx / (1 + far / 300), dy / (1 + far / 300)];
+    });
+    const release = (event) => {
+      if (!grab || event.pointerId !== grab.id) {
+        if (!grab) touching = 0;
+        return;
+      }
+      if (grab.moved < 12) {
+        // A tap makes it jet away from its threads.
+        body.vx += 50;
+        body.vy -= 105;
+      }
+      grab = null;
+      body.hold = null;
+      touching = 0;
+      box.classList.remove('held');
+    };
+    on(['pointerup', 'pointercancel', 'pointerleave'], release);
+
+    // A finger on the jellyfish plays with it. Anywhere else still scrolls the page.
+    on(['touchstart'], (event) => {
+      if (event.touches.length === 1 && event.cancelable && hit(toJellyfish(event.touches[0]))) {
+        event.preventDefault();
+      }
+    }, { passive: false });
+
     // Pause while scrolled out of view.
     const watch = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
