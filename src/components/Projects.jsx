@@ -1,40 +1,38 @@
-const projects = [
-  {
-    title: 'GreenBrick',
-    award: 'Winner, HackLondon 2026',
-    description: 'Weighs up the cost and benefit of making a home more energy efficient.',
-    skills: 'Python, JavaScript, FastAPI',
-    link: 'https://github.com/alexsukhin/GreenBrick-hacklondon26',
-  },
-  {
-    title: 'GreenField',
-    award: 'Winner, HackSussex 2026',
-    description: 'IoT platform that calculates exactly how much water a crop needs.',
-    skills: 'Python, JavaScript, FastAPI, Arduino',
-    link: 'https://github.com/alexsukhin/hacksussex2026',
-  },
-  {
-    title: 'JabRef',
-    award: 'Open-source, 2025',
-    description: 'Added a tabbed Cleanup Entries screen to the open-source reference manager.',
-    skills: 'Java, Git',
-    link: 'https://github.com/JabRef/jabref/pull/13852',
-  },
-];
+import { useState } from 'react';
+import { projects } from '../data/projects.js';
+
+const FIRST = 6;
 
 export default function Projects() {
+  const [all, setAll] = useState(false);
+  const shown = all ? projects : projects.slice(0, FIRST);
+
   return (
     <section id="projects">
       <h2>Projects</h2>
-      {projects.map((project) => (
-        <a key={project.title} className="project" href={project.link} target="_blank" rel="noopener noreferrer">
-          <h3>
-            {project.title} <span>{project.award}</span>
-          </h3>
-          <p>{project.description}</p>
-          <p className="small">{project.skills}</p>
-        </a>
-      ))}
+      <div className="projects">
+        {shown.map((project) => (
+          <article key={project.title} className="project">
+            {project.image && <img src={project.image} alt="" loading="lazy" />}
+            <p className="small award">{project.award}</p>
+            <h3>
+              <a href={project.link} target="_blank" rel="noopener noreferrer">{project.title}</a>
+            </h3>
+            <p>{project.description}</p>
+            <div className="project-foot small">
+              <span>{project.skills}</span>
+              {project.demo && (
+                <a href={project.demo} target="_blank" rel="noopener noreferrer">Watch demo</a>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+      {shown.length < projects.length && (
+        <button type="button" className="more" onClick={() => setAll(true)}>
+          Show all {projects.length} projects
+        </button>
+      )}
     </section>
   );
 }

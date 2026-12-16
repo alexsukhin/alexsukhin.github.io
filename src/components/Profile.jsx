@@ -1,10 +1,14 @@
 import Jellyfish from './Jellyfish.jsx';
+import photo from '../assets/alex.jpg';
 
 export default function Profile() {
   return (
     <section className="hero" id="about">
       <div className="hero-text">
-        <h1>Alexander Sukhin</h1>
+        <div className="name">
+          <img src={photo} alt="Alexander Sukhin" width="336" height="336" />
+          <h1>Alexander Sukhin</h1>
+        </div>
         <p className="role">Computer Science student and software engineer</p>
         <p>
           I'm studying at King's College London, currently on my placement year at Serac Group. I build

@@ -4,7 +4,7 @@
 
 const DOTS = 14000;
 const FLOATS = 13;
-const MAX_TRAILS = 6;
+const MAX_TRAILS = 2;
 const PAD = 240; // room above and below for throwing it around
 const MAX_PIXELS = 4e6;
 const POKES = 4; // how many taps can ripple at once
@@ -92,7 +92,7 @@ void main() {
   }
 
   // Follow where the bell has been. The threads are further behind.
-  vec3 at = pathAt(age + 0.42 * pow(u, 1.3) * (0.85 + 0.3 * fract(s.y * 2.9)));
+  vec3 at = pathAt(age + 0.26 * pow(u, 1.3));
   q = top + turn(q - top, at.z) + at.xy;
 
   // Gather together when the page opens.
@@ -373,9 +373,11 @@ export function startJellyfish(box, src) {
       gl.uniform1f(u.heat, heat);
       gl.uniform2f(u.m, pointer[0], pointer[1]);
       gl.clear(gl.COLOR_BUFFER_BIT);
-      for (let i = trails; i >= 0; i--) {
+      // The faint after-image is only for drifting. It fades out as soon as it is dragged or thrown.
+      const calm = body.hold ? 0 : Math.max(0, 1 - Math.hypot(body.vx, body.vy) / 120);
+      for (let i = calm ? trails : 0; i >= 0; i--) {
         gl.uniform1f(u.age, i * 0.05);
-        gl.uniform1f(u.alpha, i ? 0.24 * (1 - i / (trails + 1)) : 1);
+        gl.uniform1f(u.alpha, i ? 0.2 * calm * (1 - i / (trails + 1)) : 1);
         gl.drawArrays(gl.POINTS, 0, dots.length / FLOATS);
       }
     };

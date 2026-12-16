@@ -17,10 +17,8 @@ export default function App() {
       <Navigation />
       <main>
         <Profile />
-        <div className="columns">
-          <Timeline />
-          <Projects />
-        </div>
+        <Timeline />
+        <Projects />
       </main>
       <Footer />
     </div>
