@@ -32,7 +32,7 @@ export const projects = [
     id: 'grid-flex',
     title: 'Grid Flex',
     date: 'November 2025 – January 2026',
-    award: 'AI Agent Hackathon',
+    award: 'Finalist, AI Agent Hackathon x DEG',
     description: 'Forecasts the evening peak on a local power line, then calls on simulated batteries, EV chargers and heat pumps to ease it.',
     skills: 'Python, FastAPI, SciPy, React',
     picture: 'Grid Flex showing a street of houses beside a chart of power demand against its limit',
