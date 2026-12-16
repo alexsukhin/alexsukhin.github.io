@@ -19,8 +19,12 @@ export default function Education() {
   return (
     <section className="mt-12" id="education">
       <h2 className="text-2xl font-bold mb-4 tracking-tight">Education</h2>
-      <div className="card">
-        <Timeline items={timelineData} />
+      <div className="space-y-4">
+        {timelineData.map((item) => (
+          <div key={item.organization} className="card">
+            <Timeline items={[item]} />
+          </div>
+        ))}
       </div>
     </section>
   );
