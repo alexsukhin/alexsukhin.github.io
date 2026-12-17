@@ -4,7 +4,7 @@ const entries = [
     title: 'Software Engineer',
     organization: 'Serac Technologies',
     points: [
-      'Built scrapers and open-data integrations for an API that automates property searches for conveyancers across 250 councils, and improved its accuracy',
+      'Built data collection pipelines and open-data integrations for an API that automates property searches for conveyancers across 250 councils, and improved its accuracy',
       'Delivered map-based search, AI keyword search, CSV export and Stripe payment checks for a planning data platform',
       'Built monitoring for AWS pipelines covering 440 councils, cutting false alarms, speeding up dashboards up to 17×, and feeding AI coding agents that fix issues automatically',
     ],
