@@ -4,10 +4,11 @@ const entries = [
     title: 'Software Engineer',
     organization: 'Serac Technologies',
     points: [
-      'Built search, document generation and Stripe payments for a planning platform with 500+ users, and made search and document generation faster',
-      'Looked after event-driven data pipelines on AWS, raising data collection coverage to over 95%',
+      'Built scrapers and open-data integrations for an API that automates property searches for conveyancers across 250 councils, and improved its accuracy',
+      'Delivered map-based search, AI keyword search, CSV export and Stripe payment checks for a planning data platform',
+      'Built monitoring for AWS pipelines covering 440 councils, cutting false alarms, speeding up dashboards up to 17×, and feeding AI coding agents that fix issues automatically',
     ],
-    skills: 'TypeScript, React, AWS Lambda, SQS, EventBridge, PostgreSQL',
+    skills: 'TypeScript, Next.js, AWS Lambda, SQS, EventBridge, PostgreSQL, Puppeteer, Terraform',
   },
   {
     period: '2024 – 2028',
