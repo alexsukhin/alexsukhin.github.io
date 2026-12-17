@@ -11,7 +11,7 @@ export default function Profile() {
         </div>
         <p className="role">Computer Science student and software engineer</p>
         <p>
-          I'm studying at King's College London, currently on my placement year at Serac Group. I build
+          I'm studying at King's College London, currently on my placement year at Serac Technologies. I build
           full-stack web apps and contribute to open-source.
         </p>
         <div className="links">

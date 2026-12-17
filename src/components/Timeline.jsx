@@ -2,8 +2,12 @@ const entries = [
   {
     period: 'June 2026 – Present',
     title: 'Software Engineer',
-    organization: 'Serac Group',
-    description: 'Full-stack software development',
+    organization: 'Serac Technologies',
+    points: [
+      'Built search, document generation and Stripe payments for a planning platform with 500+ users, and made search and document generation faster',
+      'Looked after event-driven data pipelines on AWS, raising data collection coverage to over 95%',
+    ],
+    skills: 'TypeScript, React, AWS Lambda, SQS, EventBridge, PostgreSQL',
   },
   {
     period: '2024 – 2028',
@@ -30,6 +34,12 @@ export default function Timeline() {
             <h3>{entry.title}</h3>
             <p>{entry.organization}</p>
             {entry.description && <p className="small">{entry.description}</p>}
+            {entry.points && (
+              <ul className="small points">
+                {entry.points.map((point) => <li key={point}>{point}</li>)}
+              </ul>
+            )}
+            {entry.skills && <p className="small skills">{entry.skills}</p>}
           </li>
         ))}
       </ol>

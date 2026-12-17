@@ -3,8 +3,18 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      // Pick light or dark before the page draws, so it never flashes the wrong colours.
+      try {
+        document.documentElement.dataset.theme =
+          localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      } catch {
+        document.documentElement.dataset.theme = 'light';
+      }
+    </script>
     <title>Alexander Sukhin</title>
-    <meta name="description" content="Computer Science student at King's College London and software engineer at Serac Group. Full-stack web apps and open-source." />
+    <meta name="description" content="Computer Science student at King's College London and software engineer at Serac Technologies. Full-stack web apps and open-source." />
 
     <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -13,7 +23,7 @@
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://alexsukhin.github.io/" />
     <meta property="og:title" content="Alexander Sukhin" />
-    <meta property="og:description" content="Computer Science student at King's College London and software engineer at Serac Group." />
+    <meta property="og:description" content="Computer Science student at King's College London and software engineer at Serac Technologies." />
     <meta property="og:image" content="https://alexsukhin.github.io/preview.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
