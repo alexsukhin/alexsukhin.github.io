@@ -5,8 +5,7 @@ const entries = [
     organization: 'Serac Technologies',
     points: [
       'Delivered full-stack features in Next.js and React, including map-based search, AI-powered search and Stripe integration',
-      'Built data pipelines and integrations on AWS for a property search API',
-      'Built monitoring and internal tools, and improved production AI agents that triage and fix issues automatically',
+      'Built data pipelines, monitoring and internal tools on AWS, and improved production AI agents that triage and fix issues automatically',
     ],
     skills: 'TypeScript, Next.js, React, AWS Lambda, SQS, EventBridge, PostgreSQL, Terraform',
   },
