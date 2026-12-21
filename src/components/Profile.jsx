@@ -18,7 +18,7 @@ export default function Profile() {
           <a href="/Alexander-Sukhin-CV.pdf" target="_blank" rel="noopener noreferrer">CV</a>
           <a href="https://github.com/alexsukhin" target="_blank" rel="noopener noreferrer">GitHub</a>
           <a href="https://www.linkedin.com/in/alexander-s-55630822a/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-          <a href="mailto:alex@sukhin.net">alex@sukhin.net</a>
+          <a href="mailto:alex.sukhin@gmail.com">alex.sukhin@gmail.com</a>
         </div>
       </div>
       <Jellyfish />
