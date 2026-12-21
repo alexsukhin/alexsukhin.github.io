@@ -13,7 +13,7 @@ const entries = [
     period: '2024 – 2028',
     title: 'BSc Computer Science with a Year in Industry',
     organization: "King's College London",
-    description: 'High First so far (80%)',
+    description: 'Predicted high First (80%)',
   },
   {
     period: '2022 – 2024',
